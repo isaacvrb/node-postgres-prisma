@@ -8,7 +8,17 @@ datasource db {
 }
 
 model User {
-  id    String @id @default(uuid())
-  name  String
-  email String @unique
+  id      String  @id @default(uuid())
+  status  Boolean @default(true)
+  name    String
+  email   String  @unique
+  posts   Post[]
+}
+
+model Post {
+  id        String   @id @default(uuid())
+  title     String
+  content   String
+  userId    String
+  user      User     @relation(fields: [userId], references: [id])
 }
