@@ -1,5 +1,6 @@
 import { Router } from 'express';
 import { db } from '../libs/prisma';
+import { createUser } from '../services/user';
 
 export const mainRouter = Router();
 
@@ -8,12 +9,9 @@ mainRouter.get('/ping', (req, res) => {
 });
 
 mainRouter.post('/user', async (req, res) => {
-  const user = await db.user.create({
-    data: {
-      name: 'Isaac',
-      email: 'isaacbh0297@gmail.com',
-    },
-  });
+  const data = { name: 'Isaac', email: 'isaacbh0297@gmail.com' };
+
+  const user = await createUser(data);
 
   res.status(201).json({
     success: true,
