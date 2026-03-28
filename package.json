@@ -1,8 +1,10 @@
 {
-  "name": "node-api-base",
+  "name": "express-prisma-api",
   "version": "1.0.0",
+  "license": "MIT",
   "scripts": {
-    "dev": "ts-node src/server.ts"
+    "dev": "ts-node src/server.ts",
+    "prisma:migrate": "prisma migrate dev"
   },
   "dependencies": {
     "cors": "^2.8.6",

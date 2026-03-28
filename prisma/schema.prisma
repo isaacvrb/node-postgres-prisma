@@ -7,18 +7,29 @@ datasource db {
   provider = "postgresql"
 }
 
+enum Role {
+  USER
+  ADMIN
+}
+
 model User {
-  id      String  @id @default(uuid())
-  status  Boolean @default(true)
-  name    String
-  email   String  @unique
-  posts   Post[]
+  id        String    @id @default(uuid())
+  status    Boolean   @default(true)
+  name      String
+  email     String    @unique
+  role      Role      @default(USER)
+  posts     Post[]
+  createdAt DateTime  @default(now())
+  updatedAt DateTime  @updatedAt
 }
 
 model Post {
   id        String   @id @default(uuid())
   title     String
+  subtitle  String?
   content   String
   userId    String
   user      User     @relation(fields: [userId], references: [id])
+  createdAt DateTime @default(now())
+  updatedAt DateTime @updatedAt
 }
