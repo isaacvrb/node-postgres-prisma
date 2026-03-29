@@ -82,3 +82,40 @@ export async function getUserByEmail(email: string) {
     },
   });
 }
+
+export async function updateUser(id: string, data: Prisma.UserUpdateInput) {
+  try {
+    return await db.user.update({
+      where: {
+        id,
+      },
+      data,
+      select: {
+        id: true,
+        name: true,
+        email: true,
+      },
+    });
+  } catch (error) {
+    return null;
+  }
+}
+
+export async function upsertUser(data: Prisma.UserCreateInput) {
+  try {
+    return await db.user.upsert({
+      where: {
+        email: data.email,
+      },
+      update: data,
+      create: data,
+      select: {
+        id: true,
+        name: true,
+        email: true,
+      },
+    });
+  } catch (error) {
+    return null;
+  }
+}

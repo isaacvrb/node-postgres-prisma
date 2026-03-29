@@ -1,5 +1,13 @@
 import { Router } from 'express';
-import { createUser, createUsers, getAllUsers, getUserByEmail, getUsersByName } from '../services/user';
+import {
+  createUser,
+  createUsers,
+  getAllUsers,
+  getUserByEmail,
+  getUsersByName,
+  updateUser,
+  upsertUser,
+} from '../services/user';
 
 export const mainRouter = Router();
 
@@ -96,6 +104,54 @@ mainRouter.get('/users/:email', async (req, res) => {
   if (!user) {
     return res.status(200).json({
       error: 'User not found.',
+      user: null,
+    });
+  }
+
+  res.json({
+    error: null,
+    user,
+  });
+});
+
+mainRouter.put('/user/:id', async (req, res) => {
+  const { id } = req.params;
+
+  const user = await updateUser(id, {
+    role: 'ADMIN',
+  });
+
+  if (!user) {
+    return res.status(500).json({
+      error: 'An error occurred while updating the user.',
+      user: null,
+    });
+  }
+
+  res.json({
+    error: null,
+    user,
+  });
+});
+
+mainRouter.patch('/users', async (req, res) => {
+  const { name, email } = req.body as { name: string; email: string };
+
+  if (!name || !email) {
+    return res.status(400).json({
+      error: 'Name and email are required.',
+      user: null,
+    });
+  }
+
+  const user = await upsertUser({
+    name,
+    email,
+  });
+
+  if (!user) {
+    return res.status(500).json({
+      error: 'An error occurred while upserting the user.',
       user: null,
     });
   }
