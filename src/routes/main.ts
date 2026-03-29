@@ -1,5 +1,5 @@
 import { Router } from 'express';
-import { createUser, createUsers, getAllUsers, getUserByEmail } from '../services/user';
+import { createUser, createUsers, getAllUsers, getUserByEmail, getUsersByName } from '../services/user';
 
 export const mainRouter = Router();
 
@@ -60,8 +60,20 @@ mainRouter.post('/users', async (req, res) => {
 });
 
 mainRouter.get('/users', async (req, res) => {
-  const users = await getAllUsers();
-  res.json(users);
+  const { name } = req.query as { name?: string };
+
+  let users = [];
+
+  if (name) {
+    users = await getUsersByName(name);
+  } else {
+    users = await getAllUsers();
+  }
+
+  res.json({
+    error: null,
+    users,
+  });
 });
 
 mainRouter.get('/users/:email', async (req, res) => {

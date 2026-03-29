@@ -36,6 +36,22 @@ export async function getAllUsers() {
   });
 }
 
+export async function getUsersByName(name: string) {
+  return await db.user.findMany({
+    where: {
+      name: {
+        startsWith: name,
+        mode: 'insensitive',
+      },
+    },
+    select: {
+      id: true,
+      name: true,
+      email: true,
+    },
+  });
+}
+
 export async function getUserByEmail(email: string) {
   return await db.user.findUnique({
     where: {
