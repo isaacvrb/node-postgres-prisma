@@ -1,5 +1,5 @@
 import { Router } from 'express';
-import { createUser, createUsers, getAllUsers } from '../services/user';
+import { createUser, createUsers, getAllUsers, getUserByEmail } from '../services/user';
 
 export const mainRouter = Router();
 
@@ -19,16 +19,16 @@ mainRouter.post('/user', async (req, res) => {
     },
   });
 
-  if (user) {
-    res.status(201).json({
-      error: null,
-      user,
-    });
-  } else {
-    res.status(500).json({
+  if (!user) {
+    return res.status(500).json({
       error: 'E-mail already exists or an error occurred while creating the user.',
     });
   }
+
+  res.status(201).json({
+    error: null,
+    user,
+  });
 });
 
 mainRouter.post('/users', async (req, res) => {
@@ -47,19 +47,37 @@ mainRouter.post('/users', async (req, res) => {
     },
   ]);
 
-  if (results) {
-    res.status(201).json({
-      error: null,
-      results,
-    });
-  } else {
-    res.status(500).json({
+  if (!results) {
+    return res.status(500).json({
       error: 'An error occurred while creating the users.',
     });
   }
+
+  res.status(201).json({
+    error: null,
+    results,
+  });
 });
 
 mainRouter.get('/users', async (req, res) => {
   const users = await getAllUsers();
   res.json(users);
+});
+
+mainRouter.get('/users/:email', async (req, res) => {
+  const { email } = req.params;
+
+  const user = await getUserByEmail(email);
+
+  if (!user) {
+    return res.status(200).json({
+      error: 'User not found.',
+      user: null,
+    });
+  }
+
+  res.json({
+    error: null,
+    user,
+  });
 });

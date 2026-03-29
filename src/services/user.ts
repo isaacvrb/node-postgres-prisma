@@ -35,3 +35,16 @@ export async function getAllUsers() {
     },
   });
 }
+
+export async function getUserByEmail(email: string) {
+  return await db.user.findUnique({
+    where: {
+      email,
+    },
+    select: {
+      id: true,
+      name: true,
+      email: true,
+    },
+  });
+}
