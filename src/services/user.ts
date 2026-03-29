@@ -1,17 +1,12 @@
 import { db } from '../libs/prisma';
+import { Prisma } from '../generated/prisma/client';
 
-interface CreateUserInput {
-  name: string;
-  email: string;
-}
-
-export function createUser(data: CreateUserInput) {
-  const user = db.user.create({
-    data: {
-      name: data.name,
-      email: data.email,
-    },
-  });
-
-  return user;
+export async function createUser(data: Prisma.UserCreateInput) {
+  try {
+    return await db.user.create({
+      data,
+    });
+  } catch (error) {
+    return null;
+  }
 }
