@@ -1,25 +1,23 @@
 import { db } from '../libs/prisma';
 import { Prisma } from '../generated/prisma/client';
+import { AppError } from '../errors/AppError';
 
 export async function createUser(data: Prisma.UserCreateInput) {
   try {
-    return await db.user.create({
-      data,
-    });
+    return await db.user.create({ data });
   } catch (error) {
-    return null;
+    if (error instanceof Prisma.PrismaClientKnownRequestError && error.code === 'P2002') {
+      throw new AppError(409, 'Email already in use.');
+    }
+    throw error;
   }
 }
 
 export async function createUsers(users: Prisma.UserCreateInput[]) {
-  try {
-    return await db.user.createMany({
-      data: users,
-      skipDuplicates: true,
-    });
-  } catch (error) {
-    return null;
-  }
+  return await db.user.createMany({
+    data: users,
+    skipDuplicates: true,
+  });
 }
 
 export async function getAllUsers(take: number, skip: number) {
@@ -86,48 +84,34 @@ export async function getUserByEmail(email: string) {
 export async function updateUser(id: string, data: Prisma.UserUpdateInput) {
   try {
     return await db.user.update({
-      where: {
-        id,
-      },
+      where: { id },
       data,
-      select: {
-        id: true,
-        name: true,
-        email: true,
-      },
+      select: { id: true, name: true, email: true },
     });
   } catch (error) {
-    return null;
+    if (error instanceof Prisma.PrismaClientKnownRequestError && error.code === 'P2025') {
+      throw new AppError(404, 'User not found.');
+    }
+    throw error;
   }
 }
 
 export async function upsertUser(data: Prisma.UserCreateInput) {
-  try {
-    return await db.user.upsert({
-      where: {
-        email: data.email,
-      },
-      update: data,
-      create: data,
-      select: {
-        id: true,
-        name: true,
-        email: true,
-      },
-    });
-  } catch (error) {
-    return null;
-  }
+  return await db.user.upsert({
+    where: { email: data.email },
+    update: data,
+    create: data,
+    select: { id: true, name: true, email: true },
+  });
 }
 
 export async function deleteUser(id: string) {
   try {
-    return await db.user.delete({
-      where: {
-        id,
-      },
-    });
+    return await db.user.delete({ where: { id } });
   } catch (error) {
-    return null;
+    if (error instanceof Prisma.PrismaClientKnownRequestError && error.code === 'P2025') {
+      throw new AppError(404, 'User not found.');
+    }
+    throw error;
   }
 }

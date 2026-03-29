@@ -1,7 +1,13 @@
+import 'dotenv/config';
 import { PrismaPg } from '@prisma/adapter-pg';
 import { PrismaClient } from '../generated/prisma/client';
 
-const adapter = new PrismaPg(process.env.DATABASE_URL!);
+const databaseUrl = process.env.DATABASE_URL;
+if (!databaseUrl) {
+  throw new Error('Environment variable DATABASE_URL is not set.');
+}
+
+const adapter = new PrismaPg(databaseUrl);
 
 const globalForPrisma = globalThis as unknown as { db: PrismaClient };
 
