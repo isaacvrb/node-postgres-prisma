@@ -10,3 +10,14 @@ export async function createUser(data: Prisma.UserCreateInput) {
     return null;
   }
 }
+
+export async function createUsers(users: Prisma.UserCreateInput[]) {
+  try {
+    return await db.user.createMany({
+      data: users,
+      skipDuplicates: true,
+    });
+  } catch (error) {
+    return null;
+  }
+}
