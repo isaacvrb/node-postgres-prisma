@@ -119,3 +119,15 @@ export async function upsertUser(data: Prisma.UserCreateInput) {
     return null;
   }
 }
+
+export async function deleteUser(id: string) {
+  try {
+    return await db.user.delete({
+      where: {
+        id,
+      },
+    });
+  } catch (error) {
+    return null;
+  }
+}

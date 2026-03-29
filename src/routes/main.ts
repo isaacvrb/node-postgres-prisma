@@ -1,12 +1,13 @@
 import { Router } from 'express';
 import {
+  updateUser,
+  upsertUser,
   createUser,
   createUsers,
+  deleteUser,
   getAllUsers,
   getUserByEmail,
   getUsersByName,
-  updateUser,
-  upsertUser,
 } from '../services/user';
 
 export const mainRouter = Router();
@@ -16,9 +17,18 @@ mainRouter.get('/ping', (req, res) => {
 });
 
 mainRouter.post('/user', async (req, res) => {
+  const { name, email } = req.body as { name: string; email: string };
+
+  if (!name || !email) {
+    return res.status(400).json({
+      error: 'Name and email are required.',
+      user: null,
+    });
+  }
+
   const user = await createUser({
-    name: 'Teste',
-    email: 'teste@gmail.com',
+    name,
+    email,
     posts: {
       create: {
         title: 'Post de teste',
@@ -40,20 +50,16 @@ mainRouter.post('/user', async (req, res) => {
 });
 
 mainRouter.post('/users', async (req, res) => {
-  const results = await createUsers([
-    {
-      name: 'Teste 2',
-      email: 'teste2@gmail.com',
-    },
-    {
-      name: 'Teste 3',
-      email: 'teste3@gmail.com',
-    },
-    {
-      name: 'Teste',
-      email: 'teste3@gmail.com',
-    },
-  ]);
+  const { users } = req.body as { users: { name: string; email: string }[] };
+
+  if (!users || !Array.isArray(users) || users.length === 0) {
+    return res.status(400).json({
+      error: 'Users array is required.',
+      results: null,
+    });
+  }
+
+  const results = await createUsers(users);
 
   if (!results) {
     return res.status(500).json({
@@ -152,6 +158,24 @@ mainRouter.patch('/users', async (req, res) => {
   if (!user) {
     return res.status(500).json({
       error: 'An error occurred while upserting the user.',
+      user: null,
+    });
+  }
+
+  res.json({
+    error: null,
+    user,
+  });
+});
+
+mainRouter.delete('/user/:id', async (req, res) => {
+  const { id } = req.params;
+
+  const user = await deleteUser(id);
+
+  if (!user) {
+    return res.status(500).json({
+      error: 'An error occurred while deleting the user.',
       user: null,
     });
   }
