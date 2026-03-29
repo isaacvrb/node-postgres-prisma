@@ -60,14 +60,26 @@ mainRouter.post('/users', async (req, res) => {
 });
 
 mainRouter.get('/users', async (req, res) => {
-  const { name } = req.query as { name?: string };
+  const { name, page, pageSize } = req.query as { name?: string; page?: string; pageSize?: string };
 
   let users = [];
+  let take = 10;
+  let currentPage = 1;
+
+  if (pageSize && parseInt(pageSize)) {
+    take = parseInt(pageSize);
+  }
+
+  if (page && parseInt(page)) {
+    currentPage = parseInt(page);
+  }
+
+  const skip = (currentPage - 1) * take;
 
   if (name) {
-    users = await getUsersByName(name);
+    users = await getUsersByName(name, take, skip);
   } else {
-    users = await getAllUsers();
+    users = await getAllUsers(take, skip);
   }
 
   res.json({

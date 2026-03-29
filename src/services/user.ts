@@ -22,7 +22,7 @@ export async function createUsers(users: Prisma.UserCreateInput[]) {
   }
 }
 
-export async function getAllUsers() {
+export async function getAllUsers(take: number, skip: number) {
   return await db.user.findMany({
     select: {
       id: true,
@@ -35,14 +35,15 @@ export async function getAllUsers() {
         },
       },
     },
-    take: 10,
     orderBy: {
-      createdAt: 'asc',
+      name: 'asc',
     },
+    take,
+    skip,
   });
 }
 
-export async function getUsersByName(name: string) {
+export async function getUsersByName(name: string, take: number, skip: number) {
   return await db.user.findMany({
     where: {
       name: {
@@ -61,6 +62,11 @@ export async function getUsersByName(name: string) {
         },
       },
     },
+    orderBy: {
+      name: 'asc',
+    },
+    take,
+    skip,
   });
 }
 
