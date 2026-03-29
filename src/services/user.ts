@@ -21,3 +21,17 @@ export async function createUsers(users: Prisma.UserCreateInput[]) {
     return null;
   }
 }
+
+export async function getAllUsers() {
+  return await db.user.findMany({
+    select: {
+      id: true,
+      name: true,
+      email: true,
+    },
+    take: 10,
+    orderBy: {
+      createdAt: 'asc',
+    },
+  });
+}

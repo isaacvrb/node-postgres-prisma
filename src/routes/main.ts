@@ -1,5 +1,5 @@
 import { Router } from 'express';
-import { createUser, createUsers } from '../services/user';
+import { createUser, createUsers, getAllUsers } from '../services/user';
 
 export const mainRouter = Router();
 
@@ -9,10 +9,14 @@ mainRouter.get('/ping', (req, res) => {
 
 mainRouter.post('/user', async (req, res) => {
   const user = await createUser({
-    name: 'Teste 1',
-    email: 'isaacvrb@gmail.com',
-    role: 'ADMIN',
-    status: false,
+    name: 'Teste',
+    email: 'teste@gmail.com',
+    posts: {
+      create: {
+        title: 'Post de teste',
+        content: 'Conteúdo do post de teste',
+      },
+    },
   });
 
   if (user) {
@@ -53,4 +57,9 @@ mainRouter.post('/users', async (req, res) => {
       error: 'An error occurred while creating the users.',
     });
   }
+});
+
+mainRouter.get('/users', async (req, res) => {
+  const users = await getAllUsers();
+  res.json(users);
 });
