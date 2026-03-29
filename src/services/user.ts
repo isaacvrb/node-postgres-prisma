@@ -28,6 +28,12 @@ export async function getAllUsers() {
       id: true,
       name: true,
       email: true,
+      posts: {
+        select: {
+          id: true,
+          title: true,
+        },
+      },
     },
     take: 10,
     orderBy: {
@@ -48,6 +54,12 @@ export async function getUsersByName(name: string) {
       id: true,
       name: true,
       email: true,
+      posts: {
+        select: {
+          id: true,
+          title: true,
+        },
+      },
     },
   });
 }
